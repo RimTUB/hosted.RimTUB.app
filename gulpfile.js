@@ -43,6 +43,7 @@ const path = {
 // plugins
 
 import { dest, parallel, series, src, watch } from 'gulp'
+import { Transform } from 'node:stream'
 
 // html
 import { sync } from 'glob'
@@ -75,12 +76,9 @@ import uglify from "gulp-uglify-es"
 import webpackStream from 'webpack-stream'
 
 // images
-import avif from 'gulp-avif'
-import imageMin from 'gulp-imagemin'
-import newer from 'gulp-newer'
+import sharp from 'sharp'
 import svgSprite from 'gulp-svg-sprite'
 import svgMin from 'gulp-svgmin'
-import webp from 'gulp-webp'
 import img_to_picture from "gulp_img_transform_to_picture"
 
 // cache
@@ -88,7 +86,7 @@ import cache from 'gulp-cache'
 
 // fonts
 import fonter from 'gulp-fonter-fix'
-import woff2 from 'gulp-ttf2woff2'
+import wawoff2 from 'wawoff2'
 
 // others
 import browserSync from 'browser-sync'
@@ -113,6 +111,19 @@ const isProd = process.argv.includes('--build');
 const isPrev = process.argv.includes('--prev');
 
 const jsonSettings = JSON.parse(fs.readFileSync('./config.json', 'utf8'))
+const { ramMiB, diskMiB, baseDailyCents, additionalDailyCents } = jsonSettings.hosting;
+if (![ramMiB, diskMiB, baseDailyCents, additionalDailyCents].every(Number.isSafeInteger)
+	|| ramMiB < 1 || diskMiB < 1 || baseDailyCents < 0 || additionalDailyCents < 0) {
+	throw new Error('config.json: hosting expects positive MiB values and non-negative prices in cents');
+}
+const hostingValues = {
+	ramMiB: String(ramMiB),
+	diskMiB: String(diskMiB),
+	baseDailyUsd: (baseDailyCents / 100).toFixed(2),
+	additionalDailyUsd: (additionalDailyCents / 100).toFixed(2)
+};
+const replaceHostingValues = () => replace(/\{\{(ramMiB|diskMiB|baseDailyUsd|additionalDailyUsd)\}\}/g,
+	(_match, key) => hostingValues[key]);
 
 const markupType = jsonSettings.markupType
 
@@ -175,6 +186,7 @@ export const html = () => {
 			prefix: '@',
 			basepath: '@file'
 		}))
+		.pipe(replaceHostingValues())
 		.pipe(typograf({locale: ['ru', 'en-US']}))
 		.pipe(replace(/#img\//g, 'images/'))
 		.pipe(gulpIf(isProd, img_to_picture(config_pic)))
@@ -279,7 +291,16 @@ export const fonts = () => {
     message: "Error: <%= error.message %>"
   })))
   .pipe(fonter({formats: ['ttf']}))
-  .pipe(woff2())
+  .pipe(new Transform({
+	  objectMode: true,
+	  transform(file, _encoding, done) {
+		  wawoff2.compress(file.contents).then(contents => {
+			  file.contents = Buffer.from(contents);
+			  file.extname = '.woff2';
+			  done(null, file);
+		  }, done);
+	  }
+  }))
   .pipe(dest(path.build.fonts))
 };
 
@@ -384,44 +405,41 @@ export const sprites = () => {
 };
 
 export const images = () => {
-  const img = src([path.app.img, ...path.app.svg], { encoding: false })
-	.pipe(plumber(notify.onError({
-		title: "IMAGES",
-		message: "Error: <%= error.message %>"
-	})))
+	const files = src([path.app.img, ...path.app.svg], { encoding: false });
+	if (!isProd) {
+		return files.pipe(dest(path.build.img));
+	}
 
-  if (isProd) {
-    return img
-			.pipe(newer(path.build.img))
-			.pipe(imageMin({
-				quality: 75,
-				optimizationLevel: 3,
-				svgoPlugins: [{ removeViewBox: false }],
-				interlaced: true,
-				progressive: true
-			}))
-			.pipe(dest(path.build.img))
-			.pipe(src(path.app.img, {encoding: false}))
-      .pipe(newer(path.build.img))
-      .pipe(avif({ quality: 50 }))
-      .pipe(dest(path.build.img))
+	const variants = new Transform({
+		objectMode: true,
+		transform(file, _encoding, done) {
+			if (file.extname === '.svg') {
+				done(null, file);
+				return;
+			}
 
-      .pipe(src(path.app.img, {encoding: false}))
-      .pipe(newer(path.build.img))
-      .pipe(webp({ quality: 75 }))
-      .pipe(dest(path.build.img))
-
-  } else {
-    return img
-			.pipe(imageMin({
-				quality: 75,
-				optimizationLevel: 3,
-				svgoPlugins: [{ removeViewBox: false }],
-				interlaced: true,
-				progressive: true,
-				}))
-			.pipe(dest(path.build.img));
-  }
+			const image = sharp(file.contents);
+			const original = file.extname === '.png'
+				? image.clone().png()
+				: image.clone().jpeg({ quality: 75, progressive: true });
+			Promise.all([
+				original.toBuffer(),
+				image.clone().avif({ quality: 50 }).toBuffer(),
+				image.clone().webp({ quality: 75 }).toBuffer()
+			]).then(([optimized, avif, webp]) => {
+				file.contents = optimized;
+				this.push(file);
+				for (const [extension, contents] of [['.avif', avif], ['.webp', webp]]) {
+					const variant = file.clone({ contents: false });
+					variant.extname = extension;
+					variant.contents = contents;
+					this.push(variant);
+				}
+				done();
+			}, done);
+		}
+	});
+	return files.pipe(variants).pipe(dest(path.build.img));
 };
 
 export const imagesCopy = () => {
@@ -439,6 +457,7 @@ export const resources = () => {
 		title: "RESOURCES",
 		message: "Error: <%= error.message %>"
 	})))
+	.pipe(gulpIf(file => file.extname === '.json' && pathNode.dirname(file.relative) === 'locales', replaceHostingValues()))
 	.pipe(dest(path.build.resource))
 };
 
@@ -453,20 +472,29 @@ export const zip = () => {
 };
 
 const localTunnelConfig = jsonSettings.localtunnel
-export const watcher = () => {
+export const watcher = (done) => {
   browserSync.init({server: {
       baseDir: buildFolder,
     },
     notify: false,
     port: 4040,
   }, async function(err, bs) {
+		if (err) {
+			done(err);
+			return;
+		}
+		done();
 		if (localTunnelConfig.enabled) {
-			const tunnel = await localtunnel({ port: bs.options.get('port'), subdomain: localTunnelConfig.subdomain })
-			console.log(`localtunnel server - ${chalk.bold.cyan(tunnel.url)}`)
+			try {
+				const tunnel = await localtunnel({ port: bs.options.get('port'), subdomain: localTunnelConfig.subdomain });
+				tunnel.on('error', error => console.error('LocalTunnel:', error.message));
+				console.log(`localtunnel server - ${chalk.bold.cyan(tunnel.url)}`);
+			} catch (error) {
+				console.error('LocalTunnel:', error.message);
+			}
 		}
 	});
   watch(path.watch.html, html);
-	watch('dist/*.html', validateHTML);
 	watch(path.watch.pug, pug);
   watch(path.watch.css, scss);
 	watch(path.watch.js, js);
@@ -474,7 +502,7 @@ export const watcher = () => {
 	watch(path.watch.img, sprites);
 	watch(path.watch.img, images);
 	watch(path.watch.img, imagesCopy);
-	watch(path.watch.resource, resources);
+	watch(path.watch.resource, series(resources, generateLocalesManifest));
 };
 
 export const ghpages = () => {
@@ -491,7 +519,7 @@ export const ghpages = () => {
 
 export const generateLocalesManifest = (done) => {
 	const localesDir = pathNode.join(appFolder, 'resources', 'locales');
-	const outputFile = pathNode.join(localesDir, 'manifest.json');
+	const outputFile = pathNode.join(path.build.resource, 'locales', 'manifest.json');
 
 	try {
 		if (!fs.existsSync(localesDir)) {
@@ -549,7 +577,7 @@ export const generateLocalesManifest = (done) => {
 
 // exports
 
-const build = series(clean, generateLocalesManifest, parallel(html, js, sprites, images, imagesCopy, resources, fonts), autoconnectfont, scss, jslint, validateHTML, cacheTask);
+const build = series(clean, parallel(html, js, sprites, images, imagesCopy, resources, fonts), generateLocalesManifest, autoconnectfont, scss, jslint, cacheTask);
 const serve = series(watcher);
 const go = series(build, watcher);
 

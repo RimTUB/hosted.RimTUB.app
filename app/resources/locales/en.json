@@ -9,8 +9,9 @@
 	},
 	"hero": {
 		"title": "Your hassle-free hosting for RimTUB",
-		"descr": "Forget about hours of server setup and configuration. RimTUB Hosted is everything you need to launch a powerful Telegram bot in just a few minutes. Simply register, top up your balance, complete a quick and simple setup, and your userbot is already running.",
-		"btn": "Get started"
+		"descr": "Forget about hours of server setup and configuration. RimTUB Hosted is everything you need to launch a powerful Telegram bot in just a few minutes. Contact the administrator, get a ready-to-use server, complete a quick and simple setup, and your userbot is already running.",
+		"btn": "Get started",
+		"infrastructure": "RimTUB Hosted runs on the infrastructure of {0}."
 	},
 	"why": {
 		"title": "Why RimTUB Hosted?",
@@ -40,32 +41,26 @@
 	"work": {
 		"title": "How it works",
 		"steps1": {
-			"title": "Register with the bot",
-			"descr1": "Message the {0:RimTUB Hosted}, press /start, review and accept the user agreement."
+			"title": "Contact the administrator",
+			"descr1": "Message {0} on Telegram to discuss hosting your RimTUB."
 		},
 		"steps2": {
 			"title": "Create a Pterodactyl account",
-			"descr1": "In the bot, click on Pterodactyl account management. If you don't have an account yet, you'll immediately proceed to the creation process. Enter your email. You'll receive an email with a confirmation code — enter this code back in the bot.",
-			"descr2": "Why is this needed? To ensure the email is actually yours and that it works. This is important for the next step."
+			"descr1": "Give the administrator your email address and wait for them to create your control panel account and prepare your RimTUB server."
 		},
 		"steps3": {
 			"title": "Set up a password in Pterodactyl",
-			"descr1": "Immediately after creating an account in the bot, you'll receive an email about account creation. Click the {0:\"Setup your account\"} button and set a strong password."
+			"descr1": "Once your account is created, you’ll receive an email. Click the {0} button and set a strong password."
 		},
 		"steps4": {
-			"title": "Create a RimTUB server",
-			"descr1": "Return to the bot, click Manage RimTUB → Create.",
-			"descr2": "The system will automatically:",
-			"descr3": "No manual actions needed.",
-			"sub": {
-				"descr1": "Allocate necessary resources",
-				"descr2": "Create a Docker container",
-				"descr3": "Download and install RimTUB"
-			}
+			"title": "Pay for the server",
+			"descr1": "The administrator will give you access to the Hosted by RimMirK Billing Panel.",
+			"descr2": "Top up your balance, select the RimTUB server assigned to you, and pay for the period you need. The server will become available automatically after payment.",
+			"descr3": "You can check when your server expires and renew it in the Billing Panel."
 		},
 		"steps5": {
 			"title": "Create a Telegram bot",
-			"descr1": "While installation is in progress, open Telegram and find {0}",
+			"descr1": "Open Telegram and find {0}",
 			"descr2": "Copy the token (123456:ABC-DEF…) — you'll need it later.",
 			"sub": {
 				"descr1": "Press Start or type /start",
@@ -113,7 +108,7 @@
 		},
 		"item4": {
 			"title": "Sufficient resources",
-			"descr": "300 MB RAM and 300 MB disk space — enough for half a dozen accounts"
+			"descr": "By default, you get {{ramMiB}} MiB of RAM and {{diskMiB}} MiB of disk space."
 		},
 		"item5": {
 			"title": "Flexibility",
@@ -134,14 +129,16 @@
 			"item1": "RimTUB",
 			"item2": "One Telegram account",
 			"item3": "Support",
-			"descr": "{0:+$0.01}/day for each additional Telegram account"
+			"descr": "{0:+${{additionalDailyUsd}}}/day for each additional Telegram account",
+			"period": "/day"
 		},
 		"priceInfo": {
 			"title": "Here's what's included in your daily fee:",
 			"item1": "{0:Server infrastructure} — reliable servers that work 24/7",
 			"item2": "{0:Quality support} — prompt assistance from the creator of RimTUB and RimTUB Hosted himself",
 			"item3": "{0:Security} — protection of your bot at professional standards level",
-			"descr": "This is a fair price for the quality you receive."
+			"descr": "This is a fair price for the quality you receive.",
+			"billing": "Server payments and renewals are handled through the Hosted by RimMirK Billing Panel."
 		}
 	},
 	"information": {
@@ -149,14 +146,13 @@
 		"title2": "Ready to start?",
 		"descr1": "If you need a non-standard configuration, additional resources, or special conditions — contact us. We're ready to discuss any individual solution that perfectly fits your needs.",
 		"descr2": "{0:Message on Telegram} → {1}",
-		"descr3": "Or contact via email for detailed consultation",
 		"descr4": "Your userbot can start working today."
 	},
 	"faq": {
 		"title": "FAQ",
 		"accordion1": {
 			"title": "Can I use multiple accounts?",
-			"descr": "Yes, the system supports multiple accounts on one userbot. Basic plan resources are enough to 6 accounts, depending on installed modules. If you need more, contact support."
+			"descr": "Yes, the system supports multiple accounts on one userbot. The number of accounts you can use depends on the resources allocated and the modules installed. If you need more, contact support."
 		},
 		"accordion2": {
 			"title": "What if I don't have enough resources?",
@@ -169,24 +165,22 @@
 		"accordion4": {
 			"title": "What level of support?",
 			"descr": "Prompt and quality assistance from the developer of RimTUB & RimTUB Hosted. Any questions and suggestions."
+		},
+		"accordion5": {
+			"title": "How do I pay for and renew my server?",
+			"descr": "Server payments and renewals are handled through the Hosted by RimMirK Billing Panel. The administrator gives you access when you sign up for hosting."
 		}
 	},
 	"contacts": {
 		"title": "Contacts and links",
 		"card1": {
-			"title": "Telegram bot for management:"
+			"title": "Server orders and support"
 		},
 		"card2": {
 			"title": "Pterodactyl control panel:"
 		},
 		"card3": {
-			"title": "Telegram chat:"
-		},
-		"card4": {
-			"title": "Telegram support:"
-		},
-		"card5": {
-			"title": "Email:"
+			"title": "Hosted by RimMirK"
 		},
 		"card6": {
 			"title": "FAQ for customers:"
@@ -197,9 +191,9 @@
 	},
 	"copyright": {
 		"descr1": "© RimTUB Hosted ✅. Official hosting for your RimTUB",
-		"link": "Terms of Service",
-		"links": "Support: {0}, {1}, {2}",
-		"faqLink": "FAQ for customers (troubleshooting)"
+		"links": "Support: {0}",
+		"faqLink": "FAQ for customers (troubleshooting)",
+		"product": "A product by {0}"
 	},
 	"troubleshooting": [{
 			"q": "Question  1",

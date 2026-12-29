@@ -1,9 +1,15 @@
 {
 	"_comment": "Выбирите на чем вы хотите работать, писать только 'html' или 'pug'",
 	"markupType": "html",
+	"hosting": {
+		"ramMiB": 256,
+		"diskMiB": 256,
+		"baseDailyCents": 5,
+		"additionalDailyCents": 1
+	},
 
 	"localtunnel": {
-		"enabled": true,
+		"enabled": false,
 		"subdomain": "kingoffdarkness"
 	}
 }

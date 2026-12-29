@@ -1,69 +1,50 @@
 import TransferElements from 'transfer-elements'
 
 class TranslateMenu {
-	selectors = {
-		translate: '.translate',
-		choose: '.translate__choose',
-		list: '.translate__list',
-		link: '.translate__link'
-	}
-
 	constructor() {
-		this.translate = document.querySelector(this.selectors.translate)
-		this.choose = this.translate.querySelector(this.selectors.choose)
-		this.list = this.translate.querySelector(this.selectors.list)
-		this.init()
-	}
+		this.translate = document.querySelector('.translate')
+		this.choose = this.translate.querySelector('.translate__choose')
+		this.list = this.translate.querySelector('.translate__list')
 
-	init() {
-		this.translate.addEventListener('keydown', (e) => {
-			if (e.target.classList.contains('translate__link') && !e.target.classList.contains('translate__choose')) {
-				if (e.key === ' ') {
-					e.preventDefault()
-					e.target.click()
-				}
-			}
-
-			if (e.target.classList.contains('translate__choose') && e.key === ' ') {
-				e.preventDefault()
-				this.openMenu()
-			}
-
-			if (e.key === 'Escape') {
-				this.closeMenu()
-				this.choose.focus()
+		this.choose.addEventListener('click', (e) => this.setOpen(e.pointerType === 'mouse' || this.list.inert))
+		this.translate.addEventListener('pointerenter', (e) => {
+			if (e.pointerType === 'mouse') {
+				this.setOpen(true)
 			}
 		})
-
+		this.translate.addEventListener('pointerleave', (e) => {
+			if (e.pointerType === 'mouse' && !this.list.contains(document.activeElement)) {
+				this.setOpen(false)
+			}
+		})
+		this.list.addEventListener('click', (e) => {
+			if (e.target.closest('[data-lang-switch]')) {
+				this.choose.focus()
+				this.setOpen(false)
+			}
+		})
+		this.translate.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && !this.list.inert) {
+				e.stopPropagation()
+				this.choose.focus()
+				this.setOpen(false)
+			}
+		})
 		this.translate.addEventListener('focusout', (e) => {
 			if (!this.translate.contains(e.relatedTarget)) {
-				this.closeMenu()
+				this.setOpen(false)
 			}
 		})
-
-		this.translate.addEventListener('mouseenter', () => {
-			this.openMenu(false)
-		})
-
-		this.translate.addEventListener('mouseleave', () => {
-			this.closeMenu(false)
+		document.addEventListener('click', (e) => {
+			if (!this.translate.contains(e.target)) {
+				this.setOpen(false)
+			}
 		})
 	}
 
-	openMenu(attribute = true) {
-		this.translate.classList.add('open')
-		if (attribute) {
-			this.choose.setAttribute('aria-expanded', 'true')
-		}
-		this.list.hidden = false
-	}
-
-	closeMenu(attribute = true) {
-		this.translate.classList.remove('open')
-		if (attribute) {
-			this.choose.setAttribute('aria-expanded', 'false')
-		}
-		this.list.hidden = true
+	setOpen(open) {
+		this.list.inert = !open
+		this.choose.setAttribute('aria-expanded', String(open))
 	}
 }
 
@@ -169,9 +150,6 @@ class Translate {
 			const li = document.createElement('li')
 			li.className = 'translate__item'
 
-			if (lang.code === this.currentLang) {
-				li.classList.add('active')
-			}
 
 			const link = document.createElement('a')
 			link.className = 'translate__link'
@@ -180,6 +158,9 @@ class Translate {
 			link.lang = lang.code
 			link.dataset.langSwitch = lang.code
 			link.textContent = lang.title
+			if (lang.code === this.currentLang) {
+				link.setAttribute('aria-current', 'true')
+			}
 
 			link.addEventListener('click', (e) => {
 				e.preventDefault()
@@ -335,16 +316,6 @@ class Translate {
 		}))
 	}
 
-	updateActiveMenuItem(lang) {
-		document.querySelectorAll('.translate__item').forEach(item => {
-			const link = item.querySelector('[data-lang-switch]')
-			if (link && link.dataset.langSwitch === lang) {
-				item.classList.add('active')
-			} else {
-				item.classList.remove('active')
-			}
-		})
-	}
 
 	updateChooseButton(lang) {
 		const chooseButton = document.querySelector('.translate__choose')
@@ -388,7 +359,6 @@ class Translate {
 		}
 
 		this.updatePage()
-		this.updateActiveMenuItem(this.currentLang)
 		this.updateChooseButton(this.currentLang)
 	}
 }

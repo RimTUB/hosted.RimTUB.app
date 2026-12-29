@@ -18,6 +18,12 @@
 	animation: float 10s linear infinite, hue 12s ease-in-out infinite;
 	will-change: transform, opacity;
 
+	@media (hover: none) and (pointer: coarse) {
+		// The radial gradients already have soft edges, so the moving bubbles need no filter on touch screens.
+		filter: none;
+		animation-name: float;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		opacity: 0.3;
 		animation: none;

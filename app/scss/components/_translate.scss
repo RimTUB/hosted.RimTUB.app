@@ -1,104 +1,108 @@
-/* stylelint-disable shorthand-property-no-redundant-values */
-@use '../base'as *;
-@use '../mixins'as *;
-@use '../settings'as *;
+@use '../base' as *;
+@use '../mixins' as *;
+@use '../settings' as *;
 
 .translate {
 	position: relative;
 
-	&.open {
-		.translate__list {
-			opacity: 1;
-			visibility: visible;
-			pointer-events: auto;
-		}
-
-		.translate__choose {
-			color: $accent;
-		}
-	}
-
-	@include laptop {
+	&__choose,
+	&__link {
 		display: flex;
-		justify-content: center;
-		margin-top: rem(40);
+		align-items: center;
+		justify-content: space-between;
+		gap: rem(12);
+		min-height: rem(44);
+		padding: rem(6) rem(12);
+		border-radius: rem(8);
+		color: $text;
+		font: inherit;
+		line-height: 1.2;
+		text-decoration: none;
+
+		@include focus;
 	}
 
-	&-troubleshooting {
-		@include laptop {
-			margin-top: 0;
+	&__choose {
+		&::after {
+			content: '';
+			display: block;
+			width: rem(7);
+			height: rem(7);
+			border-right: rem(2) solid currentColor;
+			border-bottom: rem(2) solid currentColor;
+			transform: translateY(rem(-2)) rotate(45deg);
+			transition: transform var(--transition);
+		}
+
+		&[aria-expanded='true'] {
+			color: $accent;
+
+			&::after {
+				transform: translateY(rem(2)) rotate(225deg);
+			}
 		}
 	}
 
 	&__list {
-		@include fcc;
-
 		position: absolute;
-		right: -25%;
-		top: 100%;
-		border-radius: rem(8);
-		padding: rem(10) rem(5);
-		box-shadow: rem(2) rem(2) rem(10) rgba(157, 107, 255, 0.5);
-		background-color: $background-accent;
+		z-index: 1;
+		inset-block-start: calc(100% + #{rem(6)});
+		inset-inline-end: 0;
+		min-width: rem(152);
+		padding: rem(4);
+		border: rem(1) solid rgba($text, 0.25);
+		border-radius: rem(10);
+		background: $background-accent;
+		box-shadow: 0 rem(8) rem(20) rgba($background-secondary, 0.6);
 		opacity: 0;
 		visibility: hidden;
-		transition: opacity var(--transition), visibility var(--transition);
 		pointer-events: none;
-		row-gap: rem(10);
+		transition: opacity var(--transition), visibility var(--transition);
 
-		@include laptop {
-			right: auto;
+		&::before {
+			content: '';
+			position: absolute;
+			inset-inline: 0;
+			inset-block-end: 100%;
+			height: rem(7);
 		}
 	}
 
-	&__item {
-		transition: background-color var(--transition);
-		padding-inline: rem(5);
-
-		&.active {
-			border-radius: rem(7);
-			background-color: $base;
-
-			.translate__link {
-				color: $white;
-			}
-		}
+	&__choose[aria-expanded='true'] + &__list {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
 	}
 
 	&__link {
-		text-decoration: none;
-		transition: color var(--transition);
-
 		@include hover {
-			color: $accent-2;
+			background: rgba($accent, 0.2);
 		}
 
-		@include focus;
+		&[aria-current='true'] {
+			background: $base;
+			color: $white;
 
-		&:not(.translate__choose) {
-			display: inline-block;
-			width: 100%;
+			&::after {
+				content: '';
+				width: rem(6);
+				height: rem(10);
+				border: solid currentColor;
+				border-width: 0 rem(2) rem(2) 0;
+				transform: rotate(45deg);
+			}
 		}
 	}
 
-	&__choose {
-		position: relative;
-		font-size: rem(18);
+	@include laptop {
+		&:not(.translate-troubleshooting) {
+			align-self: center;
+			margin-top: rem(24);
 
-		@include hover {
-			&::after {
-				width: 100%;
+			.translate__list {
+				inset-inline-end: 50%;
+				transform: translateX(50%);
 			}
-		}
-
-		&::before {
-			@include ac-y;
-
-			content: '';
-			left: 108%;
-			border-style: solid;
-			border-width: rem(7) rem(5) 0 rem(5);
-			border-color: $text-accent transparent transparent transparent;
 		}
 	}
 }

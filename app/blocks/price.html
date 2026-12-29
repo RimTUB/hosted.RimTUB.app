@@ -4,7 +4,7 @@
 
 		<ul class="price__list list-reset">
 			<li class="card-price">
-				<div class="card-price__price">$0.05<span class="card-price__time">/день</span></div>
+				<div class="card-price__price">${{baseDailyUsd}}<span class="card-price__time" data-lang="price.card.period">/день</span></div>
 
 				<ul class="card-price__features">
 					<li class="card-price__item" data-lang="price.card.item1">RimTUB</li>
@@ -12,7 +12,7 @@
 					<li class="card-price__item" data-lang="price.card.item3">поддержка</li>
 				</ul>
 
-				<p class="card-price__text" data-lang="price.card.descr"><span class="card-price__text-big">+0.01$</span>/день за каждый дополнительный аккаунт телеграм</p>
+				<p class="card-price__text" data-lang="price.card.descr"><span class="card-price__text-big">+{{additionalDailyUsd}}$</span>/день за каждый дополнительный аккаунт телеграм</p>
 			</li>
 		</ul>
 
@@ -26,6 +26,7 @@
 			</ul>
 
 			<p class="price-info__text" data-lang="price.priceInfo.descr">Это справедливая цена для качества, которое вы получаете.</p>
+			<p class="price-info__text" data-lang="price.priceInfo.billing">Оплата и продление серверов осуществляются через Billing Panel хостинга Hosted by RimMirK.</p>
 		</div>
 	</div>
 </section>
