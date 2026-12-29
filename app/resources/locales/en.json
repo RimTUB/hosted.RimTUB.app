@@ -65,10 +65,11 @@
 			"sub": {
 				"descr1": "Press Start or type /start",
 				"descr2": "Enter /newbot",
-				"descr3": "Come up with a name for your bot (for example, RimTUB_<your_nickname>_bot)",
-				"descr4": "Set a link for the bot",
-				"descr5": "BotFather will send you a long token like: 123456:ABC-DEF…",
-				"descr6": "Important: enter /setinline, select your bot and write any text (for example, asdfjwekjdsf)"
+				"descr3": "Come up with a name for your bot (for example, <your nickname>'s RimTUB)",
+				"descr4": "Choose an @username for your bot (for example, RimTUB_<your nickname>_bot)",
+				"descr5": "Set a link for the bot",
+				"descr6": "BotFather will send you a long token like: 123456:ABC-DEF…",
+				"descr7": "Important: enter /setinline, select your bot and write any text (for example, asdfjwekjdsf)"
 			}
 		},
 		"steps6": {
@@ -126,9 +127,9 @@
 	"price": {
 		"title": "Pricing",
 		"card": {
-			"item1": "RimTUB",
+			"item1": "The latest version of RimTUB",
 			"item2": "One Telegram account",
-			"item3": "Support",
+			"item3": "Technical support",
 			"descr": "{0:+${{additionalDailyUsd}}}/day for each additional Telegram account",
 			"period": "/day"
 		},
