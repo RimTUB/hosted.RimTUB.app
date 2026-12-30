@@ -294,7 +294,11 @@ class Translate {
 			const key = element.getAttribute('data-lang')
 			const translation = this.getTranslation(key)
 
-			if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+			if (key.startsWith('seo.') && translation === key) return
+
+			if (element.tagName === 'META') {
+				element.content = translation
+			} else if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
 				element.placeholder = translation
 			} else {
 				const hasHtmlTags = element.children.length > 0

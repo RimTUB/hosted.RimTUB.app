@@ -1,5 +1,17 @@
 {
 	"__title__": "Русский",
+	"seo": {
+		"locale": "ru_RU",
+		"imageAlt": "Логотип RimTUB",
+		"home": {
+			"title": "RimTUB Hosted — хостинг Telegram-юзерботов",
+			"description": "Готовый сервер для вашего Telegram-юзербота RimTUB на инфраструктуре Hosted by RimMirK. Подключение через администратора, простая настройка и поддержка."
+		},
+		"troubleshooting": {
+			"title": "RimTUB Hosted — помощь клиентам",
+			"description": "Ответы на вопросы клиентов RimTUB Hosted по настройке и работе Telegram-юзербота RimTUB."
+		}
+	},
 	"menu": {
 		"work": "Старт",
 		"features": "Возможности",

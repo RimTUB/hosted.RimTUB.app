@@ -1,5 +1,17 @@
 {
 	"__title__": "English",
+	"seo": {
+		"locale": "en_US",
+		"imageAlt": "RimTUB logo",
+		"home": {
+			"title": "RimTUB Hosted — Telegram userbot hosting",
+			"description": "Get a ready-to-use server for your RimTUB Telegram userbot on Hosted by RimMirK infrastructure, with easy setup and support from the administrator."
+		},
+		"troubleshooting": {
+			"title": "RimTUB Hosted — customer help",
+			"description": "Answers to RimTUB Hosted customer questions about setting up and running a RimTUB Telegram userbot."
+		}
+	},
 	"menu": {
 		"work": "How it works",
 		"features": "Features",

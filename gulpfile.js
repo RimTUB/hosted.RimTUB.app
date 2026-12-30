@@ -177,6 +177,8 @@ export const html = () => {
 		return pug()
 	}
 	else {
+		const { seo } = JSON.parse(fs.readFileSync(`${appFolder}resources/locales/ru.json`, 'utf8'))
+
 		return src(path.app.html, {base: appFolder})
 		.pipe(plumber(notify.onError({
 			title: "HTML",
@@ -187,6 +189,13 @@ export const html = () => {
 			basepath: '@file'
 		}))
 		.pipe(replaceHostingValues())
+		.pipe(replace(/\{\{seo\.([\w.]+)\}\}/g, (_match, key) => {
+			const value = key.split('.').reduce((data, part) => data?.[part], seo)
+			if (typeof value !== 'string') throw new Error(`Missing ru SEO field: ${key}`)
+
+			const entities = { '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' }
+			return value.replace(/[&"<>]/g, char => entities[char])
+		}))
 		.pipe(typograf({locale: ['ru', 'en-US']}))
 		.pipe(replace(/#img\//g, 'images/'))
 		.pipe(gulpIf(isProd, img_to_picture(config_pic)))
@@ -461,6 +470,8 @@ export const resources = () => {
 	.pipe(dest(path.build.resource))
 };
 
+const searchFiles = () => src(['robots.txt', 'sitemap.xml']).pipe(dest(buildFolder))
+
 export const zip = () => {
 	return src(`${buildFolder}/**/*.*`, { encoding: false })
 	.pipe(plumber(notify.onError({
@@ -503,6 +514,8 @@ export const watcher = (done) => {
 	watch(path.watch.img, images);
 	watch(path.watch.img, imagesCopy);
 	watch(path.watch.resource, series(resources, generateLocalesManifest));
+	watch(`${appFolder}resources/locales/ru.json`, html);
+	watch(['robots.txt', 'sitemap.xml'], searchFiles);
 };
 
 export const ghpages = () => {
@@ -577,7 +590,7 @@ export const generateLocalesManifest = (done) => {
 
 // exports
 
-const build = series(clean, parallel(html, js, sprites, images, imagesCopy, resources, fonts), generateLocalesManifest, autoconnectfont, scss, jslint, cacheTask);
+const build = series(clean, parallel(html, js, sprites, images, imagesCopy, resources, searchFiles, fonts), generateLocalesManifest, autoconnectfont, scss, jslint, cacheTask);
 const serve = series(watcher);
 const go = series(build, watcher);
 
