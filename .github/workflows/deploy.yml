@@ -32,7 +32,7 @@ jobs:
 
       # на случай если gulp не кладёт CNAME сам
       - name: Add CNAME
-        run: echo "stage.hosted.rimtub.app" > dist/CNAME
+        run: echo "hosted.rimtub.app" > dist/CNAME
 
       - uses: actions/upload-pages-artifact@v3
         with:
